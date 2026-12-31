@@ -58,7 +58,7 @@ jobs:
       - name: Setup Gradle Wrapper
         run: |
           chmod +x gradlew 2>/dev/null || true
-          ./gradlew wrapper --gradle-version 8.5 --distribution-type bin
+          ./gradlew wrapper --gradle-version 8.6 --distribution-type bin
           chmod +x gradlew
 
       - name: Build Debug APK
