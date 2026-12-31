@@ -55,30 +55,18 @@ jobs:
       - name: Verify LSPosed JAR
         run: ls -la app/libs/lsposed-api-1.9.2.jar
 
-      - name: Setup Keystore
-        if: env.KEYSTORE_BASE64 != ''
-        run: |
-          mkdir -p keystore
-          echo "$KEYSTORE_BASE64" | base64 -d > keystore/release.keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-
       - name: Setup Gradle Wrapper
         run: |
           chmod +x gradlew 2>/dev/null || true
           ./gradlew wrapper --gradle-version 8.5 --distribution-type bin
           chmod +x gradlew
 
-      - name: Build Release APK
-        run: ./gradlew assembleRelease --no-daemon -x lint
-        env:
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon -x lint
 
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: MCX19Hook-APK
-          path: app/build/outputs/apk/release/app-release.apk
+          name: MCX19Hook-APK-Debug
+          path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
