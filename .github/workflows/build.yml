@@ -65,6 +65,11 @@ jobs:
           git -C /tmp/dobby-src fetch --depth=1 origin e9fe7fbecae47a2287e761080f8b1133cc22e8fa
           git -C /tmp/dobby-src checkout --detach FETCH_HEAD
 
+          sed -i 's/^Logger \*Logger::Shared()/inline Logger *Logger::Shared()/' \
+            /tmp/dobby-src/external/logging/logging/logging.h
+          grep -q '^inline Logger \*Logger::Shared()' \
+            /tmp/dobby-src/external/logging/logging/logging.h
+
           mkdir -p app/src/main/jni/dobby/include
           cp -r /tmp/dobby-src/include/* app/src/main/jni/dobby/include/
 
