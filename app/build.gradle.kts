@@ -1,16 +1,17 @@
 plugins {
-    id("com.android.library")
+    id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "com.linyu.mcx19hook"
+    applicationId = "com.linyu.mcx19hook"
     compileSdk = 34
 
     defaultConfig {
         minSdk = 23
-        consumerProguardFiles("proguard-rules.pro")
-        ndkVersion = "30.0.16248370"
+        targetSdk = 34
+        ndkVersion = "27.0.12077973"
 
         externalNativeBuild {
             cmake {
@@ -19,10 +20,6 @@ android {
                     "-DDOBBY_EXPORT", "-DDISABLE_LOGGING",
                     "-fstack-protector-strong", "-D_FORTIFY_SOURCE=2",
                     "-Wno-unused-parameter", "-Wno-write-strings"
-                ))
-                arguments(mapOf(
-                    "ANDROID_STL" to "c++_shared",
-                    "ANDROID_TOOLCHAIN" to "clang"
                 ))
                 abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
             }

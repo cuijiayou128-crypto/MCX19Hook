@@ -62,7 +62,7 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
 
           rm -rf /tmp/dobby-src /tmp/dobby-build
-          git clone --depth=1 --branch v2024.05.17 https://github.com/jmpews/Dobby.git /tmp/dobby-src
+          git clone --depth=1 https://github.com/jmpews/Dobby.git /tmp/dobby-src
 
           mkdir -p app/src/main/jni/dobby/include
           cp -r /tmp/dobby-src/include/* app/src/main/jni/dobby/include/
@@ -86,26 +86,6 @@ jobs:
             find . -name 'libdobby.a' -exec cp {} "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI/" \;
             ls -lh "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI/libdobby.a"
           done
-
-      - name: Patch build.gradle.kts
-        run: |
-          python3 - <<'PY'
-          p = 'app/build.gradle.kts'
-          s = open(p, encoding='utf-8').read()
-
-          s = s.replace('ndkVersion = "30.0.16248370"', 'ndkVersion = "27.0.12077973"')
-
-          s = s.replace('''arguments(mapOf(
-              "ANDROID_STL" to "c++_shared",
-              "ANDROID_TOOLCHAIN" to "clang"
-          ))''', '''arguments.addAll(listOf(
-              "-DANDROID_STL=c++_shared",
-              "-DANDROID_TOOLCHAIN=clang"
-          ))''')
-
-          open(p, 'w', encoding='utf-8').write(s)
-          PY
-          grep -n 'ndkVersion\|arguments' app/build.gradle.kts | head -n 20
 
       - name: Setup Gradle Wrapper
         run: |
