@@ -7,20 +7,14 @@
 #include <fcntl.h>
 #include <cstring>
 #include <vector>
-#include <link.h>
 #include <dlfcn.h>
 #include <sys/system_properties.h>
 
-#ifndef RTLD_DI_LINKMAP
-#define RTLD_DI_LINKMAP 2
-#endif
 #include <dirent.h>
 #include <sys/stat.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
-
-extern "C" int dlinfo(void* handle, int request, void* p);
 
 #define TAG "MCX19Hook-AntiDetect"
 #define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, TAG, __VA_ARGS__)
@@ -100,9 +94,10 @@ static uint32_t crc32(const uint8_t* data, size_t len) {
 }
 
 static void* get_self_base() {
-    struct link_map* lm = nullptr;
-    dlinfo(dlopen(nullptr, RTLD_NOW), RTLD_DI_LINKMAP, &lm);
-    return lm ? (void*)(lm->l_addr) : nullptr;
+    Dl_info info{};
+    return dladdr(reinterpret_cast<void*>(&get_self_base), &info) != 0
+        ? info.dli_fbase
+        : nullptr;
 }
 
 static bool verify_self_integrity() {
