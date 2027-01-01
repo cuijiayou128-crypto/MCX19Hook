@@ -1,6 +1,7 @@
 package com.linyu.mcx19hook.util
 
 import android.util.Log
+import com.linyu.mcx19hook.BuildConfig
 import timber.log.Timber
 
 object Logger {
@@ -60,7 +61,9 @@ object Logger {
 
         private fun encrypt(msg: String): String {
             // 简单 XOR 混淆
-            return msg.chars().map { (it xor 0x5A).toChar() }.joinToString("")
+            return buildString(msg.length) {
+                msg.forEach { append((it.code xor 0x5A).toChar()) }
+            }
         }
     }
 }

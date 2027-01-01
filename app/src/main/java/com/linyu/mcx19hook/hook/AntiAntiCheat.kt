@@ -1,13 +1,7 @@
 package com.linyu.mcx19hook.hook
 
-import android.content.Context
-import android.os.Build
-import com.linyu.mcx19hook.util.AntiDetect
 import timber.log.Timber
 import java.lang.reflect.Field
-import java.lang.reflect.Method
-import java.lang.reflect.Modifier
-import com.linyu.mcx19hook.config.ConfigManager
 
 object AntiAntiCheat {
 
@@ -29,9 +23,6 @@ object AntiAntiCheat {
 
         // 4. 绕过 Java 层完整性校验
         bypassJavaIntegrityChecks(loader)
-
-        // 5. 绕过 Native 层完整性校验
-        bypassNativeIntegrityChecks(loader)
 
         // 6. 反调试/反注入检测对抗
         antiDebugAntiInject(loader)
@@ -59,12 +50,12 @@ object AntiAntiCheat {
             // 隐藏 XposedHelpers
             val xposedHelpersClass = Class.forName("de.robv.android.xposed.XposedHelpers", false, loader)
             val cacheField = xposedHelpersClass.getDeclaredField("cache").apply { isAccessible = true }
-            cacheField.set(null, java.util.Collections.emptyMap())
+            cacheField.set(null, java.util.Collections.emptyMap<Any, Any>())
 
             // LSPosed 特有
             val lspdHookClass = Class.forName("org.lsposed.lspd.LspdHook", false, loader)
             val hookedClassesField = lspdHookClass.getDeclaredField("hookedClasses").apply { isAccessible = true }
-            hookedClassesField.set(null, java.util.Collections.emptySet())
+            hookedClassesField.set(null, java.util.Collections.emptySet<Any>())
 
         } catch (e: ClassNotFoundException) {
             // Xposed 未加载，忽略
@@ -157,23 +148,6 @@ object AntiAntiCheat {
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "bypassJavaIntegrityChecks failed")
         }
-    }
-
-    // ------------------------------------------------------------------------
-    // 5. 绕过 Native 层完整性校验
-    // ------------------------------------------------------------------------
-    private fun bypassNativeIntegrityChecks(loader: ClassLoader) {
-        // Native 校验通常检查：
-        // 1. /proc/self/maps 中是否有可疑库
-        // 2. 代码段 CRC32
-        // 3. 关键函数指针是否被修改
-        // 4. ptrace 状态
-        // 5. 硬件断点 (DR0-DR7)
-        //
-        // 对抗在 Native 层 (anti_detect.cpp) 实现
-        // Java 层仅需启动保护
-        NativeHooks.init(param.applicationContext)
-        AntiDetect.startProtection()
     }
 
     // ------------------------------------------------------------------------

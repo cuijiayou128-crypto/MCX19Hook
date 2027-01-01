@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.linyu.mcx19hook.hook.NativeHooks
 import timber.log.Timber
 import java.io.File
 import java.lang.reflect.Type

@@ -207,8 +207,7 @@ object JavaHooks {
             hookMethod(inputClass, "getMoveVector", arrayOf()) { param ->
                 val vec = param.callOrigin() as Any
                 if (ConfigManager.isFlyEnabled()) {
-                    // 允许垂直移动
-                    setField(vec, "y", getField(vec, "y")) // 保持原值，由按键控制
+                    getField(vec, "y")?.let { setField(vec, "y", it) }
                 }
                 param.setResult(vec)
             }
@@ -453,7 +452,8 @@ object JavaHooks {
         return FloatArray(16)
     }
 
-    private fun isLocalPlayer(obj: Any, loader: ClassLoader): Boolean {
+    private fun isLocalPlayer(obj: Any?, loader: ClassLoader): Boolean {
+        if (obj == null) return false
         val local = getLocalPlayer(loader)
         return obj === local
     }

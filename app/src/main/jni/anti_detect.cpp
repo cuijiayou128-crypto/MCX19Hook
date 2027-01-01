@@ -124,9 +124,20 @@ static void hide_from_maps() {
 
 static void fake_build_props() {
     // 伪造 ro.build.tags 等属性
-    __system_property_add("ro.build.tags", strlen("ro.build.tags"), "release-keys", strlen("release-keys"));
-    __system_property_add("ro.debuggable", strlen("ro.debuggable"), "0", strlen("0"));
-    __system_property_add("ro.secure", strlen("ro.secure"), "1", strlen("1"));
+    using PropertySet = int (*)(const char*, const char*);
+    auto property_set = reinterpret_cast<PropertySet>(dlsym(RTLD_DEFAULT, "__system_property_set"));
+    if (!property_set) {
+        LOGE("System property setter is unavailable");
+        return;
+    }
+
+    bool success = true;
+    success &= property_set("ro.build.tags", "release-keys") == 0;
+    success &= property_set("ro.debuggable", "0") == 0;
+    success &= property_set("ro.secure", "1") == 0;
+    if (!success) {
+        LOGD("Read-only build properties could not be changed");
+    }
 }
 
 // ==================== 监控线程 ====================

@@ -13,7 +13,7 @@ class ConfigChangeReceiver : BroadcastReceiver() {
             val value = intent.getSerializableExtra("value")
             Timber.tag("MCX19Hook-Config").d("Config changed via broadcast: $key = $value")
             // 触发热重载
-            ConfigManager.notifyChange(key, value)
+            value?.let { ConfigManager.notifyChange(key, it) }
         }
     }
 }
