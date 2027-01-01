@@ -6,7 +6,7 @@
         <item name="android:windowFullscreen">true</item>
     </style>
 
-    <style name="Widget.MCX19Hook.Switch" parent="android:Widget.CompoundButton.Switch">
+    <style name="Widget.MCX19Hook.Switch" parent="android:Widget.Material.CompoundButton.Switch">
         <item name="android:thumbTint">@color/switch_thumb</item>
         <item name="android:trackTint">@color/switch_track</item>
     </style>
