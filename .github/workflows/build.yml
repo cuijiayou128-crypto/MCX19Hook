@@ -104,7 +104,7 @@ jobs:
               -DDOBBY_GENERATE_SHARED=OFF \
               -DDOBBY_GENERATE_STATIC=ON
 
-            make -j$(nproc)
+            cmake --build . --target dobby_static --parallel "$(nproc)"
 
             mkdir -p "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI"
             find . -name 'libdobby.a' -exec cp {} "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI/" \;
