@@ -1,7 +1,4 @@
 #include <dobby.h>
-#ifndef RTLD_DI_LINKMAP
-#define RTLD_DI_LINKMAP 2
-#endif
 #include <jni.h>
 #include <android/log.h>
 #include <string>
@@ -12,8 +9,6 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <link.h>
-
-extern "C" int dlinfo(void* handle, int request, void* p);
 
 #define TAG "MCX19Hook-NativeHooks"
 #define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, TAG, __VA_ARGS__)
@@ -292,6 +287,20 @@ static bool hk_HandlePacket(uintptr_t packet) {
     return orig(packet);
 }
 
+struct LibrarySearch {
+    const char* name;
+    uintptr_t base;
+};
+
+static int find_library_base(dl_phdr_info* info, size_t, void* data) {
+    auto* search = static_cast<LibrarySearch*>(data);
+    if (info->dlpi_name && strstr(info->dlpi_name, search->name)) {
+        search->base = static_cast<uintptr_t>(info->dlpi_addr);
+        return 1;
+    }
+    return 0;
+}
+
 // ==================== 初始化与注册 ====================
 extern "C" JNIEXPORT void JNICALL
 Java_com_linyu_mcx19hook_hook_NativeHooks_initNativeHooks(JNIEnv* env, jclass clazz) {
@@ -300,10 +309,14 @@ Java_com_linyu_mcx19hook_hook_NativeHooks_initNativeHooks(JNIEnv* env, jclass cl
         LOGE("libminecraftpe.so not loaded");
         return;
     }
-    struct link_map* lm = nullptr;
-    dlinfo(handle, RTLD_DI_LINKMAP, &lm);
-    g_minecraftpe_base = (uintptr_t)(lm->l_addr);
+    LibrarySearch search{"libminecraftpe.so", 0};
+    dl_iterate_phdr(find_library_base, &search);
     dlclose(handle);
+    g_minecraftpe_base = search.base;
+    if (g_minecraftpe_base == 0) {
+        LOGE("Failed to find libminecraftpe.so load address");
+        return;
+    }
     LOGD("libminecraftpe.so base: 0x%lx", g_minecraftpe_base);
 
     g_GetLocalPlayer = g_minecraftpe_base + 0x123456;
