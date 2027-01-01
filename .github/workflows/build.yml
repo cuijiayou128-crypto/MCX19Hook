@@ -64,29 +64,8 @@ jobs:
           rm -rf /tmp/dobby-src /tmp/dobby-build
           git init /tmp/dobby-src
           git -C /tmp/dobby-src remote add origin https://github.com/jmpews/Dobby.git
-          git -C /tmp/dobby-src fetch --depth=1 origin c82d31d5e43f4069edb7a74f4e0665f161673129
+          git -C /tmp/dobby-src fetch --depth=1 origin e9fe7fbecae47a2287e761080f8b1133cc22e8fa
           git -C /tmp/dobby-src checkout --detach FETCH_HEAD
-
-          python3 - <<'PY'
-          from pathlib import Path
-
-          common = Path("/tmp/dobby-src/source/dobby/common.h")
-          text = common.read_text()
-          old_include = '#include "common/os_arch_features.h"'
-          new_include = '#include "PlatformUnifiedInterface/platform.h"'
-          if old_include in text:
-              common.write_text(text.replace(old_include, new_include, 1))
-          elif new_include not in text:
-              raise SystemExit("Dobby common.h layout changed; update the Android header patch")
-
-          platform = Path("/tmp/dobby-src/source/PlatformUnifiedInterface/platform.h")
-          text = platform.read_text()
-          feature_include = '#include "common/os_arch_features.h"'
-          if feature_include not in text:
-              if "class OSMemory" not in text:
-                  raise SystemExit("Dobby platform.h layout changed; update the Android header patch")
-              platform.write_text(text.rstrip() + "\n\n" + feature_include + "\n")
-          PY
 
           mkdir -p app/src/main/jni/dobby/include
           cp -r /tmp/dobby-src/include/* app/src/main/jni/dobby/include/

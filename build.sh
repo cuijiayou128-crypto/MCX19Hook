@@ -98,7 +98,7 @@ verify_apk() {
     # 检查架构
     if command -v unzip &> /dev/null; then
         echo "[*] Native libraries:"
-        unzip -l "$APK_PATH" "lib/*/libmcx19hook.so" "lib/*/libdobby.so"
+        unzip -l "$APK_PATH" "lib/*/libmcx19hook.so"
     fi
 }
 

@@ -17,7 +17,7 @@
 
 static std::mutex g_hook_mutex;
 static std::unordered_map<std::string, void*> g_original_functions;
-static std::unordered_map<std::string, DobbyHookEntry*> g_hook_entries;
+static std::unordered_map<std::string, void*> g_hook_targets;
 
 // ==================== 通用Inline Hook封装 ====================
 extern "C" JNIEXPORT jboolean JNICALL
@@ -34,7 +34,7 @@ Java_com_linyu_mcx19hook_util_DobbyWrapper_inlineHook(
     std::lock_guard<std::mutex> lock(g_hook_mutex);
     std::string key = std::string(libName) + "!" + symName;
 
-    if (g_hook_entries.find(key) != g_hook_entries.end()) {
+    if (g_hook_targets.find(key) != g_hook_targets.end()) {
         if (outOriginalPtrArray != nullptr) {
             jlong orig = reinterpret_cast<jlong>(g_original_functions[key]);
             jclass longClass = env->FindClass("java/lang/Long");
@@ -64,9 +64,8 @@ Java_com_linyu_mcx19hook_util_DobbyWrapper_inlineHook(
     }
     dlclose(handle);
 
-    DobbyHookEntry* entry = nullptr;
     int ret = DobbyHook(target, replacement, &original);
-    if (ret != RS_SUCCESS) {
+    if (ret != 0) {
         LOGE("DobbyHook(%s) failed: %d", key.c_str(), ret);
         env->ReleaseStringUTFChars(targetLib, libName);
         env->ReleaseStringUTFChars(targetSymbol, symName);
@@ -74,7 +73,7 @@ Java_com_linyu_mcx19hook_util_DobbyWrapper_inlineHook(
     }
 
     g_original_functions[key] = original;
-    g_hook_entries[key] = entry;
+    g_hook_targets[key] = target;
     LOGD("Hooked: %s -> %p (orig: %p)", key.c_str(), replacement, original);
 
     if (outOriginalPtrArray != nullptr) {
@@ -99,23 +98,23 @@ Java_com_linyu_mcx19hook_util_DobbyWrapper_unhook(
     std::string key = std::string(libName) + "!" + symName;
 
     std::lock_guard<std::mutex> lock(g_hook_mutex);
-    auto it = g_hook_entries.find(key);
-    if (it == g_hook_entries.end()) {
+    auto it = g_hook_targets.find(key);
+    if (it == g_hook_targets.end()) {
         env->ReleaseStringUTFChars(targetLib, libName);
         env->ReleaseStringUTFChars(targetSymbol, symName);
         return JNI_FALSE;
     }
 
     int ret = DobbyDestroy(it->second);
-    if (ret == RS_SUCCESS) {
-        g_hook_entries.erase(it);
+    if (ret == 0) {
+        g_hook_targets.erase(it);
         g_original_functions.erase(key);
         LOGD("Unhooked: %s", key.c_str());
     }
 
     env->ReleaseStringUTFChars(targetLib, libName);
     env->ReleaseStringUTFChars(targetSymbol, symName);
-    return ret == RS_SUCCESS ? JNI_TRUE : JNI_FALSE;
+    return ret == 0 ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jlong JNICALL
