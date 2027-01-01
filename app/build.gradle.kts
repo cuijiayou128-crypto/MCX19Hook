@@ -5,10 +5,10 @@ plugins {
 
 android {
     namespace = "com.linyu.mcx19hook"
-    applicationId = "com.linyu.mcx19hook"
     compileSdk = 34
 
     defaultConfig {
+        applicationId = "com.linyu.mcx19hook"
         minSdk = 23
         targetSdk = 34
         ndkVersion = "27.0.12077973"
