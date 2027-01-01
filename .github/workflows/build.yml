@@ -41,6 +41,7 @@ jobs:
           sdkmanager --sdk_root="${ANDROID_HOME}" "build-tools;34.0.0"
           sdkmanager --sdk_root="${ANDROID_HOME}" "ndk;27.0.12077973"
           sdkmanager --sdk_root="${ANDROID_HOME}" "platform-tools"
+          sdkmanager --sdk_root="${ANDROID_HOME}" "cmake;3.22.1"
 
       - uses: actions/cache@v4
         with:
@@ -54,6 +55,57 @@ jobs:
 
       - name: Verify LSPosed JAR
         run: ls -la app/libs/lsposed-api-1.9.2.jar
+
+      - name: Build Dobby static libs
+        run: |
+          set -e
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+
+          rm -rf /tmp/dobby-src /tmp/dobby-build
+          git clone --depth=1 --branch v2024.05.17 https://github.com/jmpews/Dobby.git /tmp/dobby-src
+
+          mkdir -p app/src/main/jni/dobby/include
+          cp -r /tmp/dobby-src/include/* app/src/main/jni/dobby/include/
+
+          for ABI in arm64-v8a armeabi-v7a x86_64; do
+            rm -rf /tmp/dobby-build-$ABI
+            mkdir -p /tmp/dobby-build-$ABI
+            cd /tmp/dobby-build-$ABI
+
+            cmake /tmp/dobby-src \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI=$ABI \
+              -DANDROID_PLATFORM=android-23 \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DDOBBY_GENERATE_SHARED=OFF \
+              -DDOBBY_GENERATE_STATIC=ON
+
+            make -j$(nproc)
+
+            mkdir -p "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI"
+            find . -name 'libdobby.a' -exec cp {} "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI/" \;
+            ls -lh "$GITHUB_WORKSPACE/app/src/main/jni/dobby/$ABI/libdobby.a"
+          done
+
+      - name: Patch build.gradle.kts
+        run: |
+          python3 - <<'PY'
+          p = 'app/build.gradle.kts'
+          s = open(p, encoding='utf-8').read()
+
+          s = s.replace('ndkVersion = "30.0.16248370"', 'ndkVersion = "27.0.12077973"')
+
+          s = s.replace('''arguments(mapOf(
+              "ANDROID_STL" to "c++_shared",
+              "ANDROID_TOOLCHAIN" to "clang"
+          ))''', '''arguments.addAll(listOf(
+              "-DANDROID_STL=c++_shared",
+              "-DANDROID_TOOLCHAIN=clang"
+          ))''')
+
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n 'ndkVersion\|arguments' app/build.gradle.kts | head -n 20
 
       - name: Setup Gradle Wrapper
         run: |
