@@ -2,10 +2,12 @@ package com.linyu.mcx19hook.hook
 
 import android.content.Context
 import android.os.Build
+import com.linyu.mcx19hook.util.AntiDetect
 import timber.log.Timber
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
+import com.linyu.mcx19hook.config.ConfigManager
 
 object AntiAntiCheat {
 
@@ -213,7 +215,7 @@ object AntiAntiCheat {
             // 通过 SystemProperties 或反射修改
 
             // 伪造设备 ID (Android ID, Serial, IMEI)
-            val settingsSecureClass = Class.forName("android.provider.Settings$Secure", false, loader)
+            val settingsSecureClass = Class.forName("android.provider.Settings\$Secure", false, loader)
             val getStringMethod = settingsSecureClass.getDeclaredMethod("getString", 
                 Class.forName("android.content.ContentResolver"), String::class.java)
             getStringMethod.isAccessible = true
@@ -223,6 +225,3 @@ object AntiAntiCheat {
         }
     }
 }
-
-// 需要导入 HookParam
-import org.lsposed.lspd.callback.HookParam

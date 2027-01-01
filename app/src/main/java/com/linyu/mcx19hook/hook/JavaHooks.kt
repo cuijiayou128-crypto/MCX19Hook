@@ -5,9 +5,8 @@ import android.content.Context
 import android.graphics.*
 import android.view.View
 import android.view.ViewGroup
-import org.lsposed.lspd.callback.HookParam
-import org.lsposed.lspd.callback.MethodHook
-import org.lsposed.lspd.callback.ReplaceHook
+import com.linyu.mcx19hook.config.ConfigManager
+import com.linyu.mcx19hook.ui.FloatingWindowService
 import timber.log.Timber
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -61,7 +60,7 @@ object JavaHooks {
             val entityRenderDispatcherClass = loader.loadClass("net.minecraft.client.renderer.entity.EntityRenderDispatcher")
 
             // Hook GameRenderer.renderLevel -> ESP 绘制入口
-            hookMethod(renderClass, "renderLevel", arrayOf(Float::class.javaPrimitiveType, Boolean::class.javaPrimitiveType, Long::class.javaPrimitiveType)) { param ->
+            hookMethod(renderClass, "renderLevel", arrayOf(Float::class.javaPrimitiveType!!, Boolean::class.javaPrimitiveType!!, Long::class.javaPrimitiveType!!)) { param ->
                 val delta = param.getArgument(0) as Float
                 val renderHand = param.getArgument(1) as Boolean
                 val time = param.getArgument(2) as Long
@@ -86,7 +85,7 @@ object JavaHooks {
             }
 
             // Hook BufferBuilder.addVertex -> 材质透视（X-Ray）
-            hookMethod(bufferBuilderClass, "addVertex", arrayOf(Float::class.javaPrimitiveType, Float::class.javaPrimitiveType, Float::class.javaPrimitiveType)) { param ->
+            hookMethod(bufferBuilderClass, "addVertex", arrayOf(Float::class.javaPrimitiveType!!, Float::class.javaPrimitiveType!!, Float::class.javaPrimitiveType!!)) { param ->
                 if (ConfigManager.isXrayEnabled()) {
                     // 修改顶点 alpha 或跳过特定方块渲染
                     // 这里仅演示，实际需判断方块类型
@@ -97,8 +96,8 @@ object JavaHooks {
             // Hook EntityRenderDispatcher.render -> 实体轮廓/发光
             hookMethod(entityRenderDispatcherClass, "render", arrayOf(
                 loader.loadClass("net.minecraft.world.entity.Entity"),
-                Float::class.javaPrimitiveType, Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
-                Float::class.javaPrimitiveType, Float::class.javaPrimitiveType
+                Float::class.javaPrimitiveType!!, Float::class.javaPrimitiveType!!, Float::class.javaPrimitiveType!!,
+                Float::class.javaPrimitiveType!!, Float::class.javaPrimitiveType!!
             )) { param ->
                 val entity = param.getArgument(0) as Any
                 if (ConfigManager.isEntityGlowEnabled() && isTargetEntity(entity, loader)) {
@@ -144,7 +143,7 @@ object JavaHooks {
             // Hook LivingEntity.hurt -> 伤害免疫
             hookMethod(livingEntityClass, "hurt", arrayOf(
                 loader.loadClass("net.minecraft.world.damage.DamageSource"),
-                Float::class.javaPrimitiveType
+                Float::class.javaPrimitiveType!!
             )) { param ->
                 if (ConfigManager.isGodModeEnabled() && isLocalPlayer(param.thisObject, loader)) {
                     param.setResult(false)
@@ -154,7 +153,7 @@ object JavaHooks {
             }
 
             // Hook LivingEntity.heal -> 血量锁定
-            hookMethod(livingEntityClass, "heal", arrayOf(Float::class.javaPrimitiveType)) { param ->
+            hookMethod(livingEntityClass, "heal", arrayOf(Float::class.javaPrimitiveType!!)) { param ->
                 if (ConfigManager.isGodModeEnabled() && isLocalPlayer(param.thisObject, loader)) {
                     param.callOrigin(20f) // 强制满血
                     return@hookMethod
@@ -185,8 +184,8 @@ object JavaHooks {
         try {
             val playerClass = loader.loadClass("net.minecraft.world.entity.player.Player")
             val inputClass = loader.loadClass("net.minecraft.client.player.Input")
-            val movementInputClass = loader.loadClass("net.minecraft.client.player.KeyboardInput")
-            val gameSettingsClass = loader.loadClass("net.minecraft.client.Options")
+            loader.loadClass("net.minecraft.client.player.KeyboardInput")
+            loader.loadClass("net.minecraft.client.Options")
 
             // Hook Player.tick -> 移动修正
             hookMethod(playerClass, "tick", arrayOf()) { param ->
@@ -318,7 +317,7 @@ object JavaHooks {
             }
 
             // Hook PlayerContainer.quickMoveStack -> 快速移动物品
-            hookMethod(containerClass, "quickMoveStack", arrayOf(Int::class.javaPrimitiveType)) { param ->
+            hookMethod(containerClass, "quickMoveStack", arrayOf(Int::class.javaPrimitiveType!!)) { param ->
                 if (ConfigManager.isAutoSortEnabled()) {
                     // 自定义快速移动逻辑
                 }
@@ -342,8 +341,8 @@ object JavaHooks {
             // Hook Screen.render -> GUI 绘制覆盖
             hookMethod(screenClass, "render", arrayOf(
                 loader.loadClass("com.mojang.blaze3d.vertex.PoseStack"),
-                Int::class.javaPrimitiveType, Int::class.javaPrimitiveType,
-                Float::class.javaPrimitiveType
+                Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!,
+                Float::class.javaPrimitiveType!!
             )) { param ->
                 if (ConfigManager.isGuiOverlayEnabled()) {
                     val poseStack = param.getArgument(0) as Any
@@ -355,7 +354,7 @@ object JavaHooks {
             }
 
             // Hook CreativeModeInventoryScreen -> 创造模式物品获取
-            hookMethod(creativeScreenClass, "handleInventoryButtonClick", arrayOf(Int::class.javaPrimitiveType)) { param ->
+            hookMethod(creativeScreenClass, "handleInventoryButtonClick", arrayOf(Int::class.javaPrimitiveType!!)) { param ->
                 if (ConfigManager.isInfiniteItemsEnabled()) {
                     // 允许在生存模式下获取创造模式物品
                 }
@@ -409,7 +408,7 @@ object JavaHooks {
     // ------------------------------------------------------------------------
     // 通用 Hook 封装
     // ------------------------------------------------------------------------
-    private fun hookMethod(clazz: Class<*>, methodName: String, argTypes: Array<Class<*>>, handler: (HookParam) -> Unit) {
+    private fun hookMethod(clazz: Class<*>, methodName: String, argTypes: Array<out Class<*>>, handler: (HookParam) -> Unit) {
         val key = "${clazz.name}#$methodName"
         if (hookedMethods.containsKey(key)) return
 
@@ -417,10 +416,7 @@ object JavaHooks {
             val method = clazz.getDeclaredMethod(methodName, *argTypes)
             method.isAccessible = true
 
-            LspdHook.hookMethod(method, object : MethodHook {
-                override fun beforeHook(param: HookParam) = handler(param)
-                override fun afterHook(param: HookParam) {}
-            })
+            hookMethod(method, handler)
 
             hookedMethods[key] = true
             Timber.tag(TAG).d("Hooked: $key")

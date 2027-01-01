@@ -54,9 +54,6 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: ${{ runner.os }}-gradle-
 
-      - name: Verify LSPosed JAR
-        run: ls -la app/libs/lsposed-api-1.9.2.jar
-
       - name: Build Dobby static libs
         run: |
           set -e

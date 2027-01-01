@@ -13,10 +13,12 @@ object ConfigManager {
 
     private const val PREFS_NAME = "mcx19hook_config"
     private const val FEATURES_FILE = "features.json"
-    private var prefs: SharedPreferences? = null
+    @PublishedApi
+    internal var prefs: SharedPreferences? = null
     private var context: Context? = null
     private val listeners = mutableListOf<OnConfigChangeListener>()
-    private val featuresCache = ConcurrentHashMap<String, Any>()
+    @PublishedApi
+    internal val featuresCache = ConcurrentHashMap<String, Any>()
 
     interface OnConfigChangeListener {
         fun onConfigChanged(key: String, value: Any)
@@ -92,19 +94,20 @@ object ConfigManager {
         listeners.remove(listener)
     }
 
-    private fun notifyChange(key: String, value: Any) {
+    @PublishedApi
+    internal fun notifyChange(key: String, value: Any) {
         listeners.forEach { it.onConfigChanged(key, value) }
     }
 
     // ==================== Getter / Setter ====================
 
-    inline fun <reified T> get(key: String, default: T): T {
+    inline fun <reified T : Any> get(key: String, default: T): T {
         return (prefs?.getString(key, null)?.let { Gson().fromJson(it, object : TypeToken<T>() {}.type) }
-            ?? featuresCache[key] as? T
-            ?? default) ?: default
+            ?: featuresCache[key] as? T
+            ?: default)
     }
 
-    inline fun <reified T> set(key: String, value: T) {
+    inline fun <reified T : Any> set(key: String, value: T) {
         prefs?.edit()?.putString(key, Gson().toJson(value))?.apply()
         featuresCache[key] = value
         notifyChange(key, value)
@@ -195,7 +198,8 @@ object ConfigManager {
     fun setEspChestsEnabled(v: Boolean) { set("esp_chests_enabled", v) }
 
     // 同步到 Native 层
-    private fun syncToNative() {
+    @PublishedApi
+    internal fun syncToNative() {
         try {
             NativeHooks.updateFeatureFlags()
         } catch (e: Exception) {

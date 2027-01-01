@@ -52,6 +52,7 @@
 
 - **Android Gradle Plugin 8.4.0+**
 - **Kotlin 2.0.0+**
+- **LSPosed-compatible Xposed API 82** (resolved at build time)
 - **NDK r27 (27.0.12077973)**
 - **JDK 17+**
 - **Dobby 静态库** (见 `app/src/main/jni/dobby/README.md`)

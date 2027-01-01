@@ -10,7 +10,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.view.*
 import android.widget.*
-import androidx.core.content.ContextCompat
+import com.linyu.mcx19hook.R
 import com.linyu.mcx19hook.config.ConfigManager
 import com.linyu.mcx19hook.hook.NativeHooks
 import com.linyu.mcx19hook.hook.EntityData
@@ -163,17 +163,17 @@ class FloatingWindowService : Service() {
 
     private fun setupFeatureToggles(menu: LinearLayout) {
         val features = listOf(
-            "透视 (ESP)" to ConfigManager::isEspEnabled to ConfigManager::setEspEnabled,
-            "自瞄 (Aimbot)" to ConfigManager::isAimbotEnabled to ConfigManager::setAimbotEnabled,
-            "飞行 (Fly)" to ConfigManager::isFlyEnabled to ConfigManager::setFlyEnabled,
-            "穿墙 (Noclip)" to ConfigManager::isNoclipEnabled to ConfigManager::setNoclipEnabled,
-            "无敌 (GodMode)" to ConfigManager::isGodModeEnabled to ConfigManager::setGodModeEnabled,
-            "无限物品" to ConfigManager::isInfiniteItemsEnabled to ConfigManager::setInfiniteItemsEnabled,
-            "加速 (Speed)" to ConfigManager::isSpeedEnabled to ConfigManager::setSpeedEnabled,
-            "长臂 (Reach)" to ConfigManager::isReachEnabled to ConfigManager::setReachEnabled,
-            "X-Ray" to ConfigManager::isXrayEnabled to ConfigManager::setXrayEnabled,
-            "实体发光" to ConfigManager::isEntityGlowEnabled to ConfigManager::setEntityGlowEnabled,
-            "瞬间挖掘" to ConfigManager::isInstantMineEnabled to ConfigManager::setInstantMineEnabled,
+            Triple("透视 (ESP)", ConfigManager::isEspEnabled, ConfigManager::setEspEnabled),
+            Triple("自瞄 (Aimbot)", ConfigManager::isAimbotEnabled, ConfigManager::setAimbotEnabled),
+            Triple("飞行 (Fly)", ConfigManager::isFlyEnabled, ConfigManager::setFlyEnabled),
+            Triple("穿墙 (Noclip)", ConfigManager::isNoclipEnabled, ConfigManager::setNoclipEnabled),
+            Triple("无敌 (GodMode)", ConfigManager::isGodModeEnabled, ConfigManager::setGodModeEnabled),
+            Triple("无限物品", ConfigManager::isInfiniteItemsEnabled, ConfigManager::setInfiniteItemsEnabled),
+            Triple("加速 (Speed)", ConfigManager::isSpeedEnabled, ConfigManager::setSpeedEnabled),
+            Triple("长臂 (Reach)", ConfigManager::isReachEnabled, ConfigManager::setReachEnabled),
+            Triple("X-Ray", ConfigManager::isXrayEnabled, ConfigManager::setXrayEnabled),
+            Triple("实体发光", ConfigManager::isEntityGlowEnabled, ConfigManager::setEntityGlowEnabled),
+            Triple("瞬间挖掘", ConfigManager::isInstantMineEnabled, ConfigManager::setInstantMineEnabled),
         )
 
         features.forEach { (name, getter, setter) ->

@@ -1,6 +1,7 @@
 package com.linyu.mcx19hook.hook
 
 import timber.log.Timber
+import com.linyu.mcx19hook.config.ConfigManager
 
 object PacketHooks {
 

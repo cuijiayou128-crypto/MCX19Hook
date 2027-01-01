@@ -70,7 +70,7 @@ android {
 }
 
 dependencies {
-    implementation(files("libs/lsposed-api-1.9.2.jar"))
+    compileOnly("de.robv.android.xposed:api:82")
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.google.code.gson:gson:2.11.0")
