@@ -1,7 +1,7 @@
 # Dobby 静态库获取指南
 
 ## 版本
-使用 Dobby v2024.05.17 (或更新版本)
+CI 使用 Dobby 上游提交 `5dfc8546954ce3b3198132ab13fddb89ee92cdd7`，以保证构建可复现。
 
 ## 下载地址
 - GitHub Releases: https://github.com/jmpews/Dobby/releases

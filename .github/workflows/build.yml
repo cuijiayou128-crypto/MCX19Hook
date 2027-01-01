@@ -62,7 +62,35 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
 
           rm -rf /tmp/dobby-src /tmp/dobby-build
-          git clone --depth=1 https://github.com/jmpews/Dobby.git /tmp/dobby-src
+          git init /tmp/dobby-src
+          git -C /tmp/dobby-src remote add origin https://github.com/jmpews/Dobby.git
+          git -C /tmp/dobby-src fetch --depth=1 origin 5dfc8546954ce3b3198132ab13fddb89ee92cdd7
+          git -C /tmp/dobby-src checkout --detach FETCH_HEAD
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          common = Path("/tmp/dobby-src/source/dobby/common.h")
+          text = common.read_text()
+          platform_include = '#include "PlatformUnifiedInterface/platform.h"\n'
+          arch_include = '#include "common/os_arch_features.h"'
+          if platform_include not in text and arch_include in text:
+              common.write_text(text.replace(arch_include, platform_include + arch_include, 1))
+          elif platform_include not in text:
+              raise SystemExit("Dobby common.h layout changed; update the Android header patch")
+
+          assembly = Path(
+              "/tmp/dobby-src/source/TrampolineBridge/ClosureTrampolineBridge/arm64/closure_bridge_arm64.asm"
+          )
+          text = assembly.read_text()
+          apple_page = "adrp TMP_REG_0, cdecl(common_closure_bridge_handler)@PAGE"
+          elf_page = "adrp TMP_REG_0, cdecl(common_closure_bridge_handler)"
+          apple_pageoff = "add TMP_REG_0, TMP_REG_0, cdecl(common_closure_bridge_handler)@PAGEOFF"
+          elf_pageoff = "add TMP_REG_0, TMP_REG_0, :lo12:cdecl(common_closure_bridge_handler)"
+          if apple_page not in text or apple_pageoff not in text:
+              raise SystemExit("Dobby ARM64 bridge assembly changed; update the Android relocation patch")
+          assembly.write_text(text.replace(apple_page, elf_page).replace(apple_pageoff, elf_pageoff))
+          PY
 
           mkdir -p app/src/main/jni/dobby/include
           cp -r /tmp/dobby-src/include/* app/src/main/jni/dobby/include/
